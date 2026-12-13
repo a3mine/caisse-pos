@@ -8,7 +8,7 @@
     "server": "tsx server/index.ts",
     "build": "vite build && node scripts/build-electron.mjs",
     "start": "npm run build && electron . --fenetre",
-    "dist": "npm run build && electron-builder --win",
+    "dist": "npm run build && electron-builder --win --publish never",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc -p .",
     "screens": "node tests/screens.mjs"
