@@ -60,6 +60,7 @@ declare global {
 
 let printerSettings: Record<string, string> = {};
 export const setPrinterSettings = (s: Record<string, string>) => { printerSettings = s; };
+export const getSetting = (k: string) => printerSettings[k];
 
 /** Prints an 80 mm ticket. Silent on the desktop app; browser print dialog otherwise. */
 export async function printTicket(html: string, target: 'ticket' | 'bar' | 'cuisine' = 'ticket') {

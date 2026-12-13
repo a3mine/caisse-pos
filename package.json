@@ -1,14 +1,20 @@
 {
-  "name": "caisse",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "caisse-pos",
+  "version": "0.1.0",
+  "description": "Logiciel de caisse café/restaurant",
+  "main": "dist/electron/main.cjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently -k \"tsx watch server/index.ts\" \"vite\"",
+    "server": "tsx server/index.ts",
+    "build": "vite build && node scripts/build-electron.mjs",
+    "start": "npm run build && electron . --fenetre",
+    "dist": "npm run build && electron-builder --win",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p .",
+    "screens": "node tests/screens.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Ahmed",
+  "license": "UNLICENSED",
   "dependencies": {
     "@fastify/static": "^11.0.0",
     "better-sqlite3-multiple-ciphers": "^13.2.0",
@@ -21,11 +27,39 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
+  },
+  "productName": "Caisse",
+  "private": true,
+  "build": {
+    "appId": "tn.caisse.pos",
+    "productName": "Caisse",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Caisse"
+    }
   }
 }
