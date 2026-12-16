@@ -6,10 +6,12 @@ import {
   ALL_PERMISSIONS, AuthError, DEFAULT_ROLES, PERMISSIONS, PIN_RE, approveWithPin, audit, checkPin, createSession,
   endSession, endUserSessions, hashPin, resolveSession, verifyAuditChain, type AuthUser, type Permission,
 } from './security.js';
+import { Syncer, parseLinkCode } from './sync.js';
 import { kitchenTicket, receipt, zTicket, type Shop, type ZTotals } from './tickets.js';
 
 declare module 'fastify' {
   interface FastifyRequest { user: AuthUser; token: string }
+  interface FastifyInstance { syncer: Syncer }
 }
 
 const now = () => new Date().toISOString();
@@ -22,8 +24,10 @@ class HttpError extends Error {
 }
 const fail = (status: number, msg: string): never => { throw new HttpError(status, msg); };
 
-export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
+export function buildApp(db: DB, opts: { logger?: boolean; fetchImpl?: typeof fetch } = {}) {
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 256 * 1024 });
+  const syncer = new Syncer(db, () => liveSnapshot(), opts.fetchImpl);
+  app.decorate('syncer', syncer);
 
   // ---------- helpers ----------
   const setting = (k: string, d = '') => (db.prepare('SELECT value FROM settings WHERE key = ?').get(k) as { value: string } | undefined)?.value ?? d;
@@ -322,6 +326,7 @@ export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
       if (done) db.prepare("UPDATE orders SET status = 'payee', closed_at = ? WHERE id = ?").run(now(), o.id);
       return done;
     })();
+    if (result) syncer.kick();
     const cash = b.payments.filter((p) => p.method === 'especes').reduce((s, p) => s + p.amount, 0);
     const change = b.tendered && b.tendered > cash ? b.tendered - cash : 0;
     const { o: ov, lines } = ticketData(o.id);
@@ -417,6 +422,7 @@ export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
       db.prepare('DELETE FROM sessions WHERE user_id IN (SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.code = \'serveur\')').run();
       return frozen;
     })();
+    syncer.kick(1000);
     audit(db, { userId: req.user.id, action: 'caisse.cloture', details: { z: totals.zNumber, ca: totals.net, ecart: b.countedCash - totals.expectedCash } });
     return { totals, ticket: zTicket(shop(), totals, 'Z') };
   });
@@ -487,6 +493,7 @@ export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
     const c = db.prepare(`${balances} WHERE c.id = ?`).get(Number(req.params.id)) as any ?? fail(404, 'Client introuvable');
     if (b.amount > c.balance) fail(400, 'Montant supérieur au solde');
     db.prepare('INSERT INTO customer_settlements (customer_id, shift_id, method, amount, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(c.id, shift.id, b.method, b.amount, req.user.id, now());
+    syncer.kick();
     audit(db, { userId: req.user.id, action: 'ardoise.reglement', details: { client: c.name, montant: b.amount, mode: b.method } });
     return db.prepare(`${balances} WHERE c.id = ?`).get(c.id);
   });
@@ -593,7 +600,8 @@ export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
   const SETTINGS = ['cafe.nom', 'cafe.adresse', 'cafe.tel', 'cafe.mf', 'ticket.pied', 'ticket.timbre', 'imprimante.ticket', 'imprimante.bar', 'imprimante.cuisine', 'verrouillage.apres_paiement'] as const;
   app.get('/api/settings', async (req) => {
     // Printer names are needed by every till user; the rest only by admins.
-    const all = Object.fromEntries((db.prepare('SELECT key, value FROM settings').all() as any[]).map((r) => [r.key, r.value]));
+    // Sync secrets never leave the server.
+    const all = Object.fromEntries((db.prepare("SELECT key, value FROM settings WHERE key NOT LIKE 'sync.%'").all() as any[]).map((r) => [r.key, r.value]));
     if (has(req.user, 'parametres.gerer')) return all;
     return Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith('imprimante.') || k === 'cafe.nom' || k === 'verrouillage.apres_paiement'));
   });
@@ -605,6 +613,44 @@ export function buildApp(db: DB, opts: { logger?: boolean } = {}) {
     db.transaction(() => { for (const [k, v] of Object.entries(b)) set.run(k, v); })();
     audit(db, { userId: req.user.id, action: 'parametres', details: b });
     return { ok: true };
+  });
+
+  // ---------- online sync ----------
+  function liveSnapshot() {
+    const sh = currentShift();
+    const open = db.prepare("SELECT id FROM orders WHERE status = 'ouverte'").all() as any[];
+    const t = sh ? computeTotals(sh.id) : null;
+    return {
+      at: now(),
+      shift: t && { opened_at: t.openedAt, opened_by: t.openedBy, orders: t.orders, net: t.net, by_method: t.byMethod, expected_cash: t.expectedCash, cancelled_lines: t.cancelledLines, cancelled_value: t.cancelledValue },
+      open_orders: open.length,
+      open_total: open.reduce((s, o) => s + orderTotals(o.id).total, 0),
+    };
+  }
+
+  app.get('/api/sync', async (req) => {
+    if (!has(req.user, 'parametres.gerer') && !has(req.user, 'rapports.voir')) fail(403, 'Accès refusé');
+    return syncer.status();
+  });
+  app.put('/api/sync', async (req) => {
+    need(req.user, 'parametres.gerer');
+    const b = parse(z.object({ code: z.string().max(4000) }), req.body);
+    let cfg;
+    try { cfg = parseLinkCode(b.code); } catch (e: any) { return fail(400, e.message); }
+    syncer.setConfig(cfg);
+    audit(db, { userId: req.user.id, action: 'synchro.liee', details: { url: cfg.url } });
+    return syncer.status();
+  });
+  app.delete('/api/sync', async (req) => {
+    need(req.user, 'parametres.gerer');
+    syncer.setConfig(null);
+    audit(db, { userId: req.user.id, action: 'synchro.deliee' });
+    return syncer.status();
+  });
+  app.post('/api/sync/now', async (req) => {
+    if (!has(req.user, 'parametres.gerer') && !has(req.user, 'rapports.voir')) fail(403, 'Accès refusé');
+    await syncer.run();
+    return syncer.status();
   });
 
   // ---------- audit ----------

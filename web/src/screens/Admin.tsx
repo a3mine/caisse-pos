@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fmt, get, parseDT, post, put } from '../api';
+import { api, fmt, get, parseDT, post, put } from '../api';
 import type { Session } from '../App';
 import { Modal, useAsync, useToast } from '../ui';
 
@@ -201,6 +201,7 @@ function SettingsAdmin({ s }: { s: Session }) {
       {printer('imprimante.ticket', 'Tickets clients et rapports')}
       {printer('imprimante.bar', 'Bons bar')}
       {printer('imprimante.cuisine', 'Bons cuisine')}
+      <SyncPanel />
       <h3>Sécurité</h3>
       <label className="row"><input type="checkbox" checked={f['verrouillage.apres_paiement'] === '1'} onChange={(e) => setF({ ...f, 'verrouillage.apres_paiement': e.target.checked ? '1' : '0' })} style={{ width: 22, height: 22 }} /> Verrouiller la caisse après chaque encaissement</label>
       <button className="btn primary big" onClick={async () => {
@@ -210,7 +211,44 @@ function SettingsAdmin({ s }: { s: Session }) {
   );
 }
 
+function SyncPanel() {
+  const toast = useToast();
+  const { data, reload, setData } = useAsync(() => get('/api/sync'), []);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { const t = setInterval(reload, 20000); return () => clearInterval(t); }, [reload]);
+  if (!data) return null;
+  const pending = data.pending.orders + data.pending.shifts + data.pending.settlements;
+  const act = async (f: () => Promise<any>) => { setBusy(true); try { setData(await f()); } catch (e: any) { toast(e.message, true); } finally { setBusy(false); } };
+  return (
+    <>
+      <h3>Statistiques en ligne</h3>
+      {data.linked ? (
+        <div className="col" style={{ gap: 8 }}>
+          <div className="row wrap">
+            <span className={`pill ${data.lastError ? 'warn' : 'ok'}`}>{data.lastError ? 'En attente' : 'Synchronisé'}</span>
+            <span className="muted">{data.lastSuccess ? `Dernier envoi : ${new Date(data.lastSuccess).toLocaleString('fr-FR')}` : 'Aucun envoi pour l’instant'}</span>
+            <span className="muted">· {pending} élément(s) en attente</span>
+          </div>
+          {data.lastError && <div className="error">{data.lastError}</div>}
+          <div className="row">
+            <button className="btn small" disabled={busy} onClick={() => act(() => post('/api/sync/now'))}>Envoyer maintenant</button>
+            <button className="btn small danger" disabled={busy} onClick={() => act(() => api('DELETE', '/api/sync'))}>Délier</button>
+          </div>
+        </div>
+      ) : (
+        <div className="col" style={{ gap: 8 }}>
+          <p className="muted" style={{ margin: 0 }}>Collez le code de liaison affiché sur la page des statistiques en ligne (Paramètres → Ajouter une caisse). Les ventes seront envoyées dès qu’internet est disponible ; la caisse continue de fonctionner sans.</p>
+          <label className="field">Code de liaison<input value={code} placeholder="CAISSE1.…" onChange={(e) => setCode(e.target.value.trim())} /></label>
+          <button className="btn small primary" disabled={busy || !code.startsWith('CAISSE1.')} onClick={() => act(async () => { const r = await put('/api/sync', { code }); setCode(''); toast('Caisse liée'); return r; })}>Lier cette caisse</button>
+        </div>
+      )}
+    </>
+  );
+}
+
 const ACTIONS: Record<string, string> = {
+  'synchro.liee': 'Statistiques en ligne liées', 'synchro.deliee': 'Statistiques en ligne déliées',
   'connexion': 'Connexion', 'connexion.echec': 'Code incorrect', 'article.annule': 'Article annulé', 'remise': 'Remise', 'commande.annulee': 'Commande annulée',
   'caisse.ouverture': 'Ouverture caisse', 'caisse.cloture': 'Clôture Z', 'menu.prix': 'Prix modifié', 'menu.article': 'Article modifié', 'menu.categorie': 'Catégorie modifiée',
   'utilisateur.cree': 'Utilisateur créé', 'utilisateur.modifie': 'Utilisateur modifié', 'role.modifie': 'Droits modifiés', 'parametres': 'Paramètres', 'installation': 'Installation',

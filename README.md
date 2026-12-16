@@ -30,7 +30,7 @@ Rôles par défaut : **Administrateur** (tout), **Gérant** (tout sauf utilisate
 
 ```bash
 npm install
-npm test            # tests de l’API (sécurité, commandes, Z)
+npm test            # tests de l’API (sécurité, commandes, Z, synchronisation)
 npm run server      # serveur local sur http://127.0.0.1:4310
 npx vite            # interface en mode développement
 npm start           # application de bureau (fenêtre)
@@ -44,4 +44,23 @@ L’installateur Windows est aussi construit automatiquement par GitHub Actions 
 - `server/` : serveur local (Fastify + SQLite chiffré). Toute la logique et les contrôles de droits sont ici.
 - `web/` : interface tactile (React), en français.
 - `electron/` : application de bureau Windows, impression silencieuse sur l’imprimante ticket.
-- À venir : synchronisation vers un serveur en ligne pour consulter les statistiques à distance.
+- `supabase/` : base en ligne (tables, règles d’accès, fonctions). Testée sur PostgreSQL : `supabase/tests/run.sh`.
+- `dashboard/` : site des statistiques pour le propriétaire (téléphone ou ordinateur).
+
+## Statistiques en ligne (Supabase)
+
+1. La caisse enregistre tout localement. Dès qu’internet est disponible, elle envoie les ventes clôturées, les Z, les règlements d’ardoise et un résumé en direct (toutes les minutes, et juste après chaque encaissement ou clôture).
+2. La caisse ne possède qu’un **jeton d’appareil** : elle peut seulement appeler `sync_push`, jamais lire les données. Le jeton est stocké haché en ligne et révocable.
+3. Le propriétaire se connecte au site avec son e-mail et son mot de passe. Les règles RLS ne lui montrent que ses propres cafés.
+
+Mise en place :
+
+```bash
+# 1. Appliquer la migration sur le projet Supabase
+supabase link --project-ref <ref> && supabase db push
+# 2. Construire le site des statistiques
+VITE_SUPABASE_URL=https://<ref>.supabase.co VITE_SUPABASE_ANON_KEY=<clé anon> npx vite build -c dashboard/vite.config.ts
+# 3. Héberger dist/dashboard (site statique)
+```
+
+Ensuite, sur le site : créer le café, onglet **Caisses** → « Générer un code de liaison », et le coller sur la caisse dans **Gestion → Paramètres → Statistiques en ligne**.

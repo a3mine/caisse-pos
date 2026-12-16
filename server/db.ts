@@ -179,6 +179,10 @@ const MIGRATIONS: string[] = [
   CREATE TRIGGER payments_no_delete BEFORE DELETE ON payments
     BEGIN SELECT RAISE(ABORT, 'paiement non supprimable'); END;
   `,
+  `
+  -- What has already been sent online (kept apart so frozen Z rows are never updated).
+  CREATE TABLE sync_log (kind TEXT NOT NULL, ref TEXT NOT NULL, synced_at TEXT NOT NULL, PRIMARY KEY (kind, ref));
+  `,
 ];
 
 function migrate(db: DB) {

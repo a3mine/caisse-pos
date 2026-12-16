@@ -20,7 +20,9 @@ export async function startServer(o: StartOptions) {
     await app.register(fastifyStatic, { root: o.webDir });
     app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api/') ? reply.status(404).send({ error: 'Introuvable' }) : reply.sendFile('index.html')));
   }
+  app.addHook('onClose', async () => app.syncer.stop());
   const address = await app.listen({ port: o.port ?? 0, host: o.host ?? '127.0.0.1' });
+  app.syncer.start();
   return { app, db, address };
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "caisse-pos",
   "version": "0.1.0",
-  "description": "Logiciel de caisse café/restaurant",
+  "description": "Logiciel de caisse caf\u00e9/restaurant",
   "main": "dist/electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k \"tsx watch server/index.ts\" \"vite\"",
@@ -11,12 +11,15 @@
     "dist": "npm run build && electron-builder --win --publish never",
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc -p .",
-    "screens": "node tests/screens.mjs"
+    "screens": "node tests/screens.mjs",
+    "dashboard": "vite -c dashboard/vite.config.ts",
+    "build:dashboard": "vite build -c dashboard/vite.config.ts"
   },
   "author": "Ahmed",
   "license": "UNLICENSED",
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@supabase/supabase-js": "^2.120.1",
     "better-sqlite3-multiple-ciphers": "^13.2.0",
     "fastify": "^5.12.9",
     "zod": "^4.6.7"
@@ -24,12 +27,14 @@
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "pg": "^8.23.1",
     "playwright-core": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
