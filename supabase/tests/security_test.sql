@@ -33,8 +33,7 @@ select public.sync_push(:'token_a', jsonb_build_object(
 -- resend is idempotent
 select public.sync_push(:'token_a', '{"orders":[]}');
 -- anon reads nothing, cannot write directly
-select count(*) = 0 as anon_sees_nothing from public.sales_orders \gset
-\if :anon_sees_nothing \else \echo 'FAIL anon read' \quit \endif
+do $$ begin perform 1 from public.sales_orders; raise exception 'FAIL anon read'; exception when insufficient_privilege then null; end $$;
 do $$ begin insert into public.cafes(name) values ('x'); raise exception 'FAIL'; exception when insufficient_privilege then null; when others then if sqlerrm = 'FAIL' then raise; end if; end $$;
 -- bad token
 do $$ begin perform public.sync_push(repeat('0', 64), '{}'); raise exception 'FAIL'; exception when others then if sqlerrm = 'FAIL' then raise; end if; end $$;

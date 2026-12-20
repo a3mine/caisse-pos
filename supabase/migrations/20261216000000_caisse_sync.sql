@@ -149,6 +149,11 @@ create policy "members read z" on public.z_reports for select to authenticated u
 create policy "members read settlements" on public.tab_settlements for select to authenticated using (cafe_id in (select public.my_cafe_ids()));
 create policy "members read live" on public.live_status for select to authenticated using (cafe_id in (select public.my_cafe_ids()));
 
+-- Explicit grants (the project does not expose new tables automatically). RLS still filters every row.
+grant usage on schema public to anon, authenticated;
+grant select on public.cafes, public.cafe_members, public.sales_orders, public.sales_lines, public.sales_payments,
+  public.z_reports, public.tab_settlements, public.live_status to authenticated;
+
 -- Never expose token hashes, even to owners (a table-wide grant would include the column).
 revoke all on public.devices from anon, authenticated;
 grant select (id, cafe_id, name, revoked, created_at, last_seen) on public.devices to authenticated;
