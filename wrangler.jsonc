@@ -1,0 +1,9 @@
+// Cloudflare : site des statistiques (fichiers statiques construits par `npm run build:dashboard`).
+{
+  "name": "caisse-stats",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/dashboard",
+    "not_found_handling": "single-page-application"
+  }
+}
