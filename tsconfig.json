@@ -4,5 +4,5 @@
     "strict": true, "esModuleInterop": true, "skipLibCheck": true, "noEmit": true,
     "jsx": "react-jsx", "lib": ["ES2022", "DOM"], "types": ["node"]
   },
-  "include": ["server", "web/src", "electron", "tests", "dashboard/src"]
+  "include": ["server", "shared", "web/src", "electron", "tests", "dashboard/src"]
 }

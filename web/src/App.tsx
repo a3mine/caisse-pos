@@ -8,6 +8,7 @@ import { Login, Setup } from './screens/Login';
 import { OrderScreen } from './screens/OrderScreen';
 import { Reports } from './screens/Reports';
 import { ApprovalDialog, ToastHost } from './ui';
+import { Logo, BRAND } from '../../shared/brand';
 
 export interface Session { user: User; shift: any | null; cafe: string; can: (p: string) => boolean; refresh: () => Promise<void>; logout: () => void }
 
@@ -72,7 +73,7 @@ export function App() {
     return (
       <div className="shell">
         <header className="topbar">
-          <span className="brand">{me.cafe || 'Caisse'}</span>
+          <span className="brand"><Logo size={30} title={BRAND} />{me.cafe || BRAND}</span>
           {tabs.map(([k, label]) => (
             <button key={k} className={`tab ${current === k && !orderId ? 'on' : ''}`} onClick={() => { setOrderId(null); setTab(k); }}>{label}</button>
           ))}

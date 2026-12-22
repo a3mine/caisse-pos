@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { get, post, setToken } from '../api';
 import { PinPad } from '../ui';
+import { Logo, BRAND, COPYRIGHT } from '../../../shared/brand';
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const colors = ['#3b2a1e', '#c8702a', '#2e7d4f', '#1f5f8b', '#8b3a62', '#6b4423', '#4a5d23'];
@@ -28,6 +29,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
   return (
     <div className="login">
       <div className="people">
+        <div className="brandline"><Logo size={36} /><b>{BRAND}</b></div>
         <div><h1>{cafe || 'Bienvenue'}</h1><p className="muted">Touchez votre nom pour commencer.</p></div>
         <div className="avatars">
           {users.map((u) => (
@@ -37,6 +39,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
             </button>
           ))}
         </div>
+        <p className="copyright">{COPYRIGHT}</p>
       </div>
       <div className="pad">
         {user ? (<><h2>Bonjour {user.name}</h2><p style={{ margin: 0, opacity: .75 }}>Entrez votre code</p><PinPad onSubmit={submit} error={error} busy={busy} /></>)
@@ -60,6 +63,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
   return (
     <div className="empty">
       <div className="card col" style={{ width: 'min(480px, 100%)', textAlign: 'left' }}>
+        <div className="brandline"><Logo size={36} /><b>{BRAND}</b></div>
         <h1>Installation de la caisse</h1>
         <p className="muted" style={{ margin: 0 }}>Créez le compte administrateur. Gardez ce code secret : il donne accès à tout.</p>
         <label className="field">Nom du café<input value={cafeName} onChange={(e) => setCafe(e.target.value)} /></label>
@@ -71,6 +75,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
         <label className="row"><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} style={{ width: 22, height: 22 }} /> Créer un menu et des tables d’exemple</label>
         <div className="error">{error}</div>
         <button className="btn primary big" disabled={!cafeName || !adminName || pin.length < 4} onClick={go}>Créer</button>
+        <p className="copyright">{COPYRIGHT}</p>
       </div>
     </div>
   );

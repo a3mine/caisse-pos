@@ -48,7 +48,7 @@ h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em }
 /* app shell */
 .shell { display: grid; grid-template-rows: 60px 1fr; height: 100% }
 .topbar { display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--brand); color: #f6ead9 }
-.topbar .brand { font-weight: 700; font-size: 1.1rem; margin-right: 14px; letter-spacing: .02em }
+.topbar .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; margin-right: 14px; letter-spacing: .02em }
 .topbar .tab { min-height: 44px; padding: 0 16px; border-radius: 10px; color: #e8d9c4; font-weight: 600 }
 .topbar .tab.on { background: rgba(255,255,255,.14); color: #fff }
 .topbar .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: .95rem }
@@ -154,3 +154,6 @@ table.data tr.click:active { background: #f6efe4 }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--brand); color: #fff; padding: 14px 22px; border-radius: 12px; font-weight: 600; z-index: 80; box-shadow: var(--shadow) }
 .toast.err { background: var(--danger) }
 .empty { display: grid; place-items: center; height: 100%; color: var(--muted); text-align: center; padding: 30px }
+
+.brandline { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 750; letter-spacing: -.01em; color: var(--brand) }
+.copyright { margin: auto 0 0; padding-top: 12px; color: var(--muted); font-size: .8rem }

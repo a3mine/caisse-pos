@@ -2,6 +2,7 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Logo, BRAND, COPYRIGHT } from '../../shared/brand';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -52,6 +53,7 @@ function Login() {
   return (
     <div className="center">
       <form className="card login" onSubmit={go}>
+        <div className="brandline"><Logo size={36} /><b>{BRAND}</b></div>
         <h1>Statistiques de votre café</h1>
         <p className="muted">{mode === 'in' ? 'Connectez-vous pour suivre vos ventes en direct.' : 'Créez votre compte propriétaire.'}</p>
         <label>E-mail<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -60,6 +62,7 @@ function Login() {
         <button className="btn primary" disabled={busy}>{mode === 'in' ? 'Se connecter' : 'Créer le compte'}</button>
         <button type="button" className="link" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>{mode === 'in' ? 'Pas encore de compte ? Créer un compte' : 'Déjà un compte ? Se connecter'}</button>
       </form>
+      <p className="copyright">{COPYRIGHT}</p>
     </div>
   );
 }
@@ -80,6 +83,7 @@ function Home({ email }: { email: string }) {
   return (
     <div className="app">
       <header>
+        <Logo size={30} />
         <select value={cafe} onChange={(e) => setCafe(e.target.value)} aria-label="Café">{cafes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <nav>
           {(['ventes', 'z', 'caisses'] as const).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'ventes' ? 'Ventes' : t === 'z' ? 'Clôtures Z' : 'Caisses'}</button>)}
@@ -90,6 +94,7 @@ function Home({ email }: { email: string }) {
         {tab === 'ventes' && <Sales cafe={cafe} />}
         {tab === 'z' && <ZList cafe={cafe} />}
         {tab === 'caisses' && <Devices cafe={cafe} />}
+        <p className="copyright">{COPYRIGHT}</p>
       </main>
     </div>
   );
