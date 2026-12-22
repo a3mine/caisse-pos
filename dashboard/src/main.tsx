@@ -83,7 +83,7 @@ function Home({ email }: { email: string }) {
   return (
     <div className="app">
       <header>
-        <Logo size={30} />
+        <Logo size={34} bare />
         <select value={cafe} onChange={(e) => setCafe(e.target.value)} aria-label="Café">{cafes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <nav>
           {(['ventes', 'z', 'caisses'] as const).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'ventes' ? 'Ventes' : t === 'z' ? 'Clôtures Z' : 'Caisses'}</button>)}

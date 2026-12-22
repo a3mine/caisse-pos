@@ -43,12 +43,12 @@ function MenuAdmin() {
     <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 16 }}>
       <div className="card col" style={{ padding: 10 }}>
         {data.categories.map((c: any) => (
-          <button key={c.id} className="list-item" style={{ borderLeft: `6px solid ${c.color}`, background: cat === c.id ? '#fbf0e2' : undefined, opacity: c.active ? 1 : .5 }} onClick={() => setCat(c.id)}>
+          <button key={c.id} className={`list-item ${cat === c.id ? 'on' : ''}`} style={{ borderLeft: `6px solid ${c.color}`, opacity: c.active ? 1 : .5 }} onClick={() => setCat(c.id)}>
             <span><b>{c.name}</b><br /><small className="muted">{c.station === 'aucun' ? 'Pas de bon' : `Bon ${c.station}`}</small></span>
             <span className="btn small ghost" onClick={(e) => { e.stopPropagation(); setEditCat(c); }}>✎</span>
           </button>
         ))}
-        <button className="btn" onClick={() => setEditCat({ name: '', color: '#8a6d3b', station: 'bar', sort: data.categories.length, active: 1 })}>+ Catégorie</button>
+        <button className="btn" onClick={() => setEditCat({ name: '', color: '#0f766e', station: 'bar', sort: data.categories.length, active: 1 })}>+ Catégorie</button>
       </div>
       <div className="card">
         <div className="row" style={{ marginBottom: 10 }}><h3 className="grow">Articles</h3><button className="btn primary small" disabled={!cat} onClick={() => setEdit({ category_id: cat, name: '', price: 0, vat_rate: 19, sort: 0, active: 1 })}>+ Article</button></div>

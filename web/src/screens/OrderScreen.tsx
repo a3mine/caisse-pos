@@ -35,7 +35,6 @@ export function OrderScreen({ s, orderId, onClose }: { s: Session; orderId: numb
   const unsent = lines.filter((l) => !l.sent_at && !l.cancelled_at);
   const line = lines.find((l) => l.id === sel);
   const products = useMemo(() => (menu.data?.products ?? []).filter((p: any) => p.category_id === cat), [menu.data, cat]);
-  const catColor = (id: number) => menu.data?.categories.find((c: any) => c.id === id)?.color;
 
   const leave = () => (unsent.length ? setDialog('leave') : onClose());
 
@@ -46,12 +45,12 @@ export function OrderScreen({ s, orderId, onClose }: { s: Session; orderId: numb
       <div className="menu">
         <div className="cats">
           {menu.data.categories.map((c: any) => (
-            <button key={c.id} className={`cat ${cat === c.id ? 'on' : ''}`} style={cat === c.id ? { background: c.color } : { borderBottomColor: c.color }} onClick={() => setCat(c.id)}>{c.name}</button>
+            <button key={c.id} className={`cat ${cat === c.id ? 'on' : ''}`} style={{ ['--c' as any]: c.color }} onClick={() => setCat(c.id)}><i />{c.name}</button>
           ))}
         </div>
         <div className="products">
           {products.map((p: any) => (
-            <button key={p.id} className="product" style={{ ['--c' as any]: catColor(p.category_id) }} onClick={() => add(p.id)}>
+            <button key={p.id} className="product" onClick={() => add(p.id)}>
               <span className="n">{p.name}</span><span className="p num">{fmt(p.price)}</span>
             </button>
           ))}

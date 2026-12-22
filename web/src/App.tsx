@@ -73,14 +73,14 @@ export function App() {
     return (
       <div className="shell">
         <header className="topbar">
-          <span className="brand"><Logo size={30} title={BRAND} />{me.cafe || BRAND}</span>
+          <span className="brand"><Logo size={34} title={BRAND} bare />{me.cafe || BRAND}</span>
           {tabs.map(([k, label]) => (
             <button key={k} className={`tab ${current === k && !orderId ? 'on' : ''}`} onClick={() => { setOrderId(null); setTab(k); }}>{label}</button>
           ))}
           <div className="who">
             <span className={`pill ${me.shift ? 'ok' : 'off'}`}>{me.shift ? 'Caisse ouverte' : 'Caisse fermée'}</span>
-            <span><b>{me.user.name}</b> <span style={{ opacity: .7 }}>· {me.user.roleName}</span></span>
-            <button className="btn small dark" style={{ background: 'rgba(255,255,255,.12)', borderColor: 'transparent' }} onClick={logout}>Verrouiller</button>
+            <span><b>{me.user.name}</b> <span className="role">· {me.user.roleName}</span></span>
+            <button className="btn small lock" onClick={logout}>Verrouiller</button>
           </div>
         </header>
         <main className="main">

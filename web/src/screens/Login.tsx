@@ -4,7 +4,7 @@ import { PinPad } from '../ui';
 import { Logo, BRAND, COPYRIGHT } from '../../../shared/brand';
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-const colors = ['#3b2a1e', '#c8702a', '#2e7d4f', '#1f5f8b', '#8b3a62', '#6b4423', '#4a5d23'];
+const colors = ['#0f766e', '#334155', '#0e7490', '#9f1239', '#134e4a', '#1d4ed8', '#3f6212'];
 
 export function Login({ onLogin }: { onLogin: () => void }) {
   const [users, setUsers] = useState<{ id: number; name: string; role: string }[]>([]);
@@ -42,8 +42,8 @@ export function Login({ onLogin }: { onLogin: () => void }) {
         <p className="copyright">{COPYRIGHT}</p>
       </div>
       <div className="pad">
-        {user ? (<><h2>Bonjour {user.name}</h2><p style={{ margin: 0, opacity: .75 }}>Entrez votre code</p><PinPad onSubmit={submit} error={error} busy={busy} /></>)
-          : <p style={{ opacity: .75, fontSize: '1.1rem' }}>← Choisissez votre nom</p>}
+        {user ? (<><h2>Bonjour {user.name}</h2><p style={{ margin: 0, opacity: .9 }}>Entrez votre code</p><PinPad onSubmit={submit} error={error} busy={busy} /></>)
+          : <><Logo size={190} bare /><p style={{ margin: '10px 0 0', fontSize: '1.15rem', fontWeight: 600 }}>Choisissez votre nom</p></>}
       </div>
     </div>
   );

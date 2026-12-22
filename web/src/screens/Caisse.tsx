@@ -26,7 +26,7 @@ export function Caisse({ s }: { s: Session }) {
   return (
     <div className="page col" style={{ gap: 16, maxWidth: 1000 }}>
       {closed && (
-        <div className="card" style={{ borderColor: '#b9dcc5', background: '#f1faf3' }}>
+        <div className="card done">
           <h2>Z N° {closed.zNumber} clôturé</h2>
           <p style={{ marginBottom: 0 }}>Chiffre d’affaires <b><Money v={closed.net} /> DT</b> · écart de caisse <b style={{ color: closed.countedCash - closed.expectedCash === 0 ? 'var(--ok)' : 'var(--danger)' }}><Money v={closed.countedCash - closed.expectedCash} /> DT</b>. Le rapport Z a été imprimé.</p>
         </div>

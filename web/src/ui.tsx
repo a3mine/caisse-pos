@@ -36,7 +36,7 @@ export function PinPad({ length = 4, max = 8, onSubmit, error, busy }: { length?
       <div className="error">{error}</div>
       <div className="keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].map((k) => (
-          <button key={k} onClick={() => press(k)} style={k === 'OK' ? { background: 'var(--accent)', color: '#fff', fontSize: '1.2rem' } : undefined}>{k}</button>
+          <button key={k} onClick={() => press(k)} className={k === 'OK' ? 'go' : undefined}>{k}</button>
         ))}
       </div>
     </div>

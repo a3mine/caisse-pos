@@ -1,0 +1,30 @@
+/* Couleurs et police du logo Cashy « Ticket », communes à la caisse et au site des statistiques. */
+@font-face { font-family: "Inter"; src: url("./fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap }
+:root {
+  --bg: #f3f4f6;
+  --panel: #fff;
+  --soft: #eceff1;
+  --ink: #14211f;
+  --muted: #55636b;
+  --line: #dce1e4;
+  --brand: #0f766e;
+  --brand-dark: #115e59;
+  --mint: #99f6e4;
+  --mint-soft: #e3f8f4;
+  --on-brand: #fff;
+  --on-brand-soft: #d5f5ef;
+  --accent: var(--brand);
+  --ok: var(--brand);
+  --warn: #92560a;
+  --warn-soft: #fdf0d5;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  /* Bas de ticket dentelé, comme sur le logo. */
+  --torn: conic-gradient(from -45deg at bottom, #0000, #fff 1deg 89deg, #0000 90deg) 50% 0 / 18px 9px repeat-x;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  accent-color: var(--brand);
+}
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

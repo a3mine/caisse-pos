@@ -18,7 +18,7 @@ export function Floor({ s, onOpen }: { s: Session; onOpen: (id: number) => void 
   return (
     <div className="floor">
       <div className="page">
-        {!s.shift && <div className="card" style={{ marginBottom: 16, borderColor: '#f0c79e', background: '#fff6ec' }}>
+        {!s.shift && <div className="card notice" style={{ marginBottom: 16 }}>
           <b>La caisse est fermée.</b> {s.can('caisse.session') ? 'Ouvrez-la dans l’onglet Caisse pour prendre des commandes.' : 'Demandez au caissier de l’ouvrir.'}
         </div>}
         {zones.map((z) => (

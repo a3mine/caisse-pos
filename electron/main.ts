@@ -53,7 +53,7 @@ async function createWindow() {
   server.db.pragma('wal_checkpoint(TRUNCATE)');
 
   mainWindow = new BrowserWindow({
-    width: 1366, height: 768, minWidth: 1024, minHeight: 700, show: false, backgroundColor: '#f4efe6',
+    width: 1366, height: 768, minWidth: 1024, minHeight: 700, show: false, backgroundColor: '#f3f4f6',
     fullscreen: !process.argv.includes('--fenetre'),
     autoHideMenuBar: true,
     webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
